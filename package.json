@@ -1,0 +1,12 @@
+{
+  "name": "error-pages",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Self-contained, animated HTTP 404 and 503 pages in monochrome pixel art.",
+  "scripts": {
+    "build": "node src/build.cjs",
+    "test": "node --test test/*.test.cjs"
+  },
+  "engines": { "node": ">=22.12.0" },
+  "devDependencies": { "sharp": "0.35.6" }
+}

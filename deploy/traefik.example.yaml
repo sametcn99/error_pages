@@ -1,0 +1,55 @@
+http:
+  routers:
+    samet-known-http:
+      entryPoints: [http]
+      rule: '(Host(`app.example.com`) || Host(`docs.example.com`)) && !PathPrefix(`/.well-known/acme-challenge/`)'
+      priority: -850
+      service: samet-status-503
+      middlewares: [samet-hide-server]
+    samet-known-https:
+      entryPoints: [https]
+      rule: '(Host(`app.example.com`) || Host(`docs.example.com`)) && !PathPrefix(`/.well-known/acme-challenge/`)'
+      priority: -850
+      service: samet-status-503
+      middlewares: [samet-hide-server]
+      tls: {}
+    samet-missing-http:
+      entryPoints: [http]
+      rule: '(HostRegexp(`^[a-z0-9-]+\.example\.com$`)) && !PathPrefix(`/.well-known/acme-challenge/`)'
+      priority: -900
+      service: samet-status-404
+      middlewares: [samet-hide-server]
+    samet-missing-https:
+      entryPoints: [https]
+      rule: '(HostRegexp(`^[a-z0-9-]+\.example\.com$`)) && !PathPrefix(`/.well-known/acme-challenge/`)'
+      priority: -900
+      service: samet-status-404
+      middlewares: [samet-hide-server]
+      tls: {}
+    samet-fallback-http:
+      entryPoints: [http]
+      rule: '(PathPrefix(`/`)) && !PathPrefix(`/.well-known/acme-challenge/`)'
+      priority: -950
+      service: samet-status-503
+      middlewares: [samet-hide-server]
+    samet-fallback-https:
+      entryPoints: [https]
+      rule: '(PathPrefix(`/`)) && !PathPrefix(`/.well-known/acme-challenge/`)'
+      priority: -950
+      service: samet-status-503
+      middlewares: [samet-hide-server]
+      tls: {}
+  middlewares:
+    samet-hide-server:
+      headers:
+        customResponseHeaders:
+          Server: ""
+  services:
+    samet-status-404:
+      loadBalancer:
+        servers:
+          - url: "http://samet-error-pages:8080"
+    samet-status-503:
+      loadBalancer:
+        servers:
+          - url: "http://samet-error-pages:8081"
